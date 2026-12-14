@@ -56,7 +56,7 @@ export default async function AdminDashboardPage() {
   ]);
 
   const totalRevenue = await safeQuery<any>("toplam gelir", () => db.order.aggregate({
-    where: { status: { in: ["DELIVERED", "PROCESSING", "SHIPPED"] } },
+    where: { status: { in: ["PAID", "DELIVERED", "PROCESSING", "SHIPPED"] } },
     _sum: { total: true },
   }), { _sum: { total: null } });
 
@@ -98,7 +98,10 @@ export default async function AdminDashboardPage() {
       const end = new Date(d);
       end.setHours(23, 59, 59, 999);
       const result = await safeQuery<any>(`günlük siparişler ${i + 1}`, () => db.order.aggregate({
-        where: { createdAt: { gte: start, lte: end } },
+        where: {
+  createdAt: { gte: start, lte: end },
+  status: { in: ["PAID", "DELIVERED", "PROCESSING", "SHIPPED"] },
+},
         _sum: { total: true },
         _count: { _all: true },
       }), { _sum: { total: null }, _count: { _all: 0 } });
